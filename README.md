@@ -4,7 +4,6 @@ https://www.python.org/downloads/
 https://nodejs.org/en/download
 https://pnpm.io/installation
 
-
 Then, inside the infovis repo folder:
 
 ```bash
@@ -28,7 +27,6 @@ choose `.venv` as interpreter/kernel in VS Code.
 currently included as tools in our repo (each is optional to be used):
 python: pandas, polars, duckdb, pyarrow, openpyxl, requests, matplotlib, seaborn, plotly, kaleido, altair, geopandas, jupyterlab
 pnpm/react: d3, plotly.js, Vega-Lite, Observable Plot, ECharts
-
 
 I initialized the vite/react parts with this template:
 pnpm create vite . --template react && cd my-vis && pnpm install && pnpm add d3
@@ -55,12 +53,14 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ======
 
-
 I initiated the python modules with the Cookie Data Science template (https://cookiecutter-data-science.drivendata.org/) with:
+
 ```bash
 python -m venv .venv && source .venv/Scripts/activate && pip install jupyterlab matplotlib pandas seaborn cookiecutter-data-science && pip freeze > requirements.txt
 ```
+
 and loaded it to create our python-facing folders with
+
 ```bash
 ccds https://github.com/drivendataorg/cookiecutter-data-science --no-input -f -s -o .. project_name="$(basename "$PWD")" repo_name="$(basename "$PWD")"
 pip freeze > requirements.txt
@@ -70,11 +70,12 @@ pip freeze > requirements.txt
 
 1. download the raw datasets and place them in `data/raw`
    Datasets to download are:
-   * https://bulks-faostat.fao.org/production/FoodBalanceSheets_E_All_Data_(Normalized).zip (save it as `data/raw/FoodBalanceSheets_E_All_Data_Normalized.zip`)
-   * https://ddh-openapi.worldbank.org/resources/DR0095334/download (save it as `data/raw/OGHIST.xlsx`)
-   * https://api.worldbank.org/v2/en/indicator/NY.GDP.PCAP.PP.KD?downloadformat=csv (save it as `data/raw/world_bank_gdp_ppp.zip`)
+   - https://bulks-faostat.fao.org/production/FoodBalanceSheets_E_All_Data_(Normalized).zip (save it as `data/raw/FoodBalanceSheets_E_All_Data_Normalized.zip`)
+   - https://ddh-openapi.worldbank.org/resources/DR0095334/download (save it as `data/raw/OGHIST.xlsx`)
+   - https://api.worldbank.org/v2/en/indicator/NY.GDP.PCAP.PP.KD?downloadformat=csv (save it as `data/raw/world_bank_gdp_ppp.zip`)
 2. run the dataset.py by `source .venv/Scripts/activate && python -m infovis.dataset`
    it should produce output like this:
+
 ```bash
 $ source .venv/Scripts/activate && python -m infovis.dataset
 2026-11-05 18:25:23.869 | INFO     | infovis.config:<module>:11 - PROJ_ROOT path is: C:\Users\awies\Documents\StudiumLocalTemp\infovis
@@ -100,3 +101,10 @@ $ source .venv/Scripts/activate && python -m infovis.dataset
 (.venv)
 ```
 
+Next, it is helpful to use a tool like ms-toolsai.datawrangler (https://marketplace.visualstudio.com/items?itemName=ms-toolsai.datawrangler) to analyze the raw datasets to get an overview of their shape, structure and size.
+This can also be done by writing a simple jupyter notebook and using the dataset.py functions to load and display some partial tables.
+For that we need to setup our own python repo as an installed module so jupyter can access and use it: `source .venv/Scripts/activate && pip install -e .`
+IMPORTANT: after any "pip install", restart the jupyter kernel or it won't see the new packages! (ModuleNotFoundError)
+
+Run `notebooks/01-aw-all-raw.ipynb` first, which shows some overview of the raw datasets (TODO: same things in this file for the oghist and gdp),
+then run `notebooks/01-aw-fao-filtered.ipynb` which shows our filtered/reshaped/processed imports (Also still a lot of TODOs)

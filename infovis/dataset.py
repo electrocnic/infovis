@@ -8,8 +8,14 @@ import typer
 from infovis.config import PROCESSED_DATA_DIR, RAW_DATA_DIR
 
 FAO_PATH = RAW_DATA_DIR / "FoodBalanceSheets_E_All_Data_Normalized.zip"
+FAO_INTERNAL_CSV = "FoodBalanceSheets_E_All_Data_(Normalized).csv"
 GDP_PATH = RAW_DATA_DIR / "world_bank_gdp_ppp.zip"
 INCOME_PATH = RAW_DATA_DIR / "OGHIST.xlsx"
+
+FAO_ELEMENTS = "FoodBalanceSheets_E_Elements.csv"
+FAO_FLAGS = "FoodBalanceSheets_E_Flags.csv"
+FAO_AREA_CODES = "FoodBalanceSheets_E_AreaCodes.csv"
+FAO_ITEM_CODES = "FoodBalanceSheets_E_ItemCodes.csv"
 
 FOOD_ELEMENTS = {
     "Food supply quantity (kg/capita/yr)":
@@ -31,10 +37,8 @@ def load_fao() -> tuple[pd.DataFrame, pd.DataFrame]:
     food_parts = []
     population_parts = []
 
-    internal_csv = "FoodBalanceSheets_E_All_Data_(Normalized).csv"
-
     with ZipFile(FAO_PATH) as zip_file:
-        with zip_file.open(internal_csv) as csv_file:
+        with zip_file.open(FAO_INTERNAL_CSV) as csv_file:
             chunks = pd.read_csv(
                 csv_file,
                 chunksize=250_000,
@@ -204,6 +208,7 @@ def main():
 
     logger.info("Loading world bank gdp dataset")
     gdp, countries = load_gdp()
+    return
 
     logger.info("Adding ISO3 country codes")
     food = add_country_codes(food, countries)
