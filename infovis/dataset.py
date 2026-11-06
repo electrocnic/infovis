@@ -1,6 +1,7 @@
 from zipfile import ZipFile
 
 import pandas as pd
+import pycountry
 from loguru import logger
 from tqdm import tqdm
 import typer
@@ -36,7 +37,7 @@ OUTPUT_PATH = PROCESSED_DATA_DIR / "food_gdp_income.csv"
 app = typer.Typer()
 
 
-def load_fao() -> tuple[pd.DataFrame, pd.DataFrame]:
+def load_fao() -> pd.DataFrame:
     # we collect smaller pieces, because faostat is large
     food_parts = []
     population_parts = []
@@ -48,6 +49,7 @@ def load_fao() -> tuple[pd.DataFrame, pd.DataFrame]:
                 chunksize=250_000,
                 usecols=[
                     "Area Code (M49)",
+                    "Area Code",
                     "Area",
                     "Item Code",
                     "Item",
@@ -80,15 +82,15 @@ def load_fao() -> tuple[pd.DataFrame, pd.DataFrame]:
                 population_rows = chunk[
                     (chunk["Item"] == "Population")
                     & (
-                        chunk["Element"]
-                        == "Total Population - Both sexes"
+                            chunk["Element"]
+                            == "Total Population - Both sexes"
                     )
-                ].copy()
+                    ].copy()
 
                 food_rows = chunk[
                     chunk["Element"].isin(FOOD_ELEMENTS)
                     & (chunk["Item"] != "Population")
-                ].copy()
+                    ].copy()
 
                 # save the selected rows from this chunk.
                 population_parts.append(population_rows)
@@ -106,6 +108,7 @@ def load_fao() -> tuple[pd.DataFrame, pd.DataFrame]:
         population = population[
             [
                 "Area Code (M49)",
+                "Area Code",
                 "Area",
                 "Year",
                 "Value",
@@ -113,14 +116,16 @@ def load_fao() -> tuple[pd.DataFrame, pd.DataFrame]:
         ].rename(
             columns={
                 "Area Code (M49)": "m49_code",
+                "Area Code": "fao_country_code",
                 "Area": "country",
                 "Year": "year",
                 "Value": "population",
             }
         )
 
-        # these columns identify one food observation.
+        # these columns identify one food observation
         food_identifier = [
+            "Area Code",
             "Area Code (M49)",
             "Area",
             "Item Code",
@@ -140,6 +145,7 @@ def load_fao() -> tuple[pd.DataFrame, pd.DataFrame]:
         # rename columns to the names used in the final dataset
         food = food.rename(
             columns={
+                "Area Code": "fao_country_code",
                 "Area Code (M49)": "m49_code",
                 "Area": "country",
                 "Item Code": "item_code",
@@ -162,10 +168,102 @@ def load_fao() -> tuple[pd.DataFrame, pd.DataFrame]:
             .str.zfill(3)
         )
 
-        logger.info(f"Created {len(food):,} food-item rows")
-        logger.info(f"Created {len(population):,} country-year rows")
+        countries = load_fao_country_mapping()
+        country_codes = countries[
+            [
+                "fao_country_code",
+                "m49_code",
+                "iso3_code",
+            ]
+        ]
 
-    return food, population
+        # remove aggregates from food and population
+        food = food.merge(
+            country_codes,
+            on=["fao_country_code", "m49_code"],
+            how="inner",
+        )
+
+        population = population.merge(
+            country_codes,
+            on=["fao_country_code", "m49_code"],
+            how="inner",
+        )
+
+        food = food.merge(
+            population[
+                [
+                    "iso3_code",
+                    "year",
+                    "population"
+                ]
+            ],
+            on=["iso3_code", "year"],
+            how="left"
+        )
+        logger.info(f"Created {len(food):,} food-item rows")
+
+    return food
+
+
+# get iso codes to fao codes mapping
+def load_fao_country_mapping() -> pd.DataFrame:
+    with ZipFile(FAO_PATH) as zip_file:
+        with zip_file.open(FAO_AREA_CODES) as csv_file:
+            areas = pd.read_csv(csv_file)
+
+    areas.columns = areas.columns.str.strip()
+    areas = areas.rename(
+        columns={
+            "Area Code": "fao_country_code",
+            "M49 Code": "m49_code",
+            "Area": "country_name",
+        }
+    )
+
+    areas = areas.drop_duplicates()
+
+    areas["m49_code"] = areas["m49_code"].astype("string")
+    areas["m49_code"] = areas["m49_code"].str.replace(
+        "'",
+        "",
+        regex=False,
+    )
+
+    iso_rows = []
+    for country in pycountry.countries:
+        row = {
+            "m49_code": country.numeric,
+            "iso3_code": country.alpha_3,
+        }
+        iso_rows.append(row)
+
+    # convert to pd to join iso codes with fao
+    iso_rows_pd = pd.DataFrame(iso_rows)
+
+    mapping = areas.merge(
+        iso_rows_pd,
+        on="m49_code",
+        how="left",
+    )
+
+    # drop general naming like World, Europe, Africa and keep only countries with iso codes
+    mapping = mapping[
+        mapping["iso3_code"].notna()
+    ]
+
+    mapping = mapping[
+        [
+            "fao_country_code",
+            "m49_code",
+            "iso3_code",
+            "country_name",
+        ]
+    ]
+
+    mapping = mapping.reset_index(drop=True)
+
+    return mapping
 
 
 def load_gdp() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -179,16 +277,10 @@ def load_income_groups() -> pd.DataFrame:
 def add_food_categories(df: pd.DataFrame) -> pd.DataFrame:
     raise NotImplementedError
 
-
-def add_country_codes(data: pd.DataFrame, countries: pd.DataFrame) -> pd.DataFrame:
-    raise NotImplementedError
-
-
 def merge_data(
-    food: pd.DataFrame,
-    population: pd.DataFrame,
-    gdp: pd.DataFrame,
-    income: pd.DataFrame,
+        food: pd.DataFrame,
+        gdp: pd.DataFrame,
+        income: pd.DataFrame,
 ) -> pd.DataFrame:
     raise NotImplementedError
 
@@ -196,13 +288,11 @@ def merge_data(
 @app.command()
 def main():
     logger.info("Loading faostat")
-    food, population = load_fao()
+    food = load_fao()
 
     # debug
     print(food.head())
     print(food.shape)
-    print(population.head())
-    print(population.shape)
 
     logger.success("FAOSTAT loading test completed")
     return
@@ -214,17 +304,12 @@ def main():
     gdp, countries = load_gdp()
     return
 
-    logger.info("Adding ISO3 country codes")
-    food = add_country_codes(food, countries)
-    population = add_country_codes(population, countries)
-
     logger.info("Loading World Bank income groups")
     income = load_income_groups()
 
     logger.info("joining three datasets")
     final = merge_data(
         food,
-        population,
         gdp,
         income,
     )
