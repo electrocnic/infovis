@@ -17,6 +17,10 @@ FAO_FLAGS = "FoodBalanceSheets_E_Flags.csv"
 FAO_AREA_CODES = "FoodBalanceSheets_E_AreaCodes.csv"
 FAO_ITEM_CODES = "FoodBalanceSheets_E_ItemCodes.csv"
 
+GDP_INTERNAL_CSV = "API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1629.csv"
+GDP_COUNTRY_CODES = "Metadata_Country_API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1629.csv"
+GDP_INDICATOR = "Metadata_Indicator_API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1629.csv"
+
 FOOD_ELEMENTS = {
     "Food supply quantity (kg/capita/yr)":
         "food_supply_kg_per_capita_year",
