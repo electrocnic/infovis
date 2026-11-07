@@ -36,6 +36,11 @@ FOOD_ELEMENTS = {
 }
 
 OUTPUT_PATH = PROCESSED_DATA_DIR / "food_gdp_income.csv"
+
+
+YEAR_COLUMNS = [str(y) for y in range(2010, 2024)] # as of our ADR D2 2013-2023 (range in python excludes the last number)
+YEAR_COLUMNS_INT = list(range(2010, 2024))
+
 app = typer.Typer()
 
 
@@ -283,8 +288,7 @@ def load_gdp() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 
     # now we have the raw files and need to convert their wide shape into FAO's long shape (ours is one row per country and one col per year, FAO's is 
     # one row per country and year)
-    year_columns = [str(y) for y in range(2010, 2024)] # as of our ADR D2 2013-2023 (range in python excludes the last number)
-    gdp = raw.melt(id_vars=["Country Code"], value_vars=year_columns, var_name="year", value_name="gdp_per_capita_ppp")
+    gdp = raw.melt(id_vars=["Country Code"], value_vars=YEAR_COLUMNS, var_name="year", value_name="gdp_per_capita_ppp")
     gdp["year"] = gdp["year"].astype(int) # match FAO's type for years
     gdp = gdp.rename(columns={"Country Code": "iso3_code"}) # match FAO's key for countries
 
@@ -292,7 +296,18 @@ def load_gdp() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 
 
 def load_income_groups() -> pd.DataFrame:
-    raise NotImplementedError
+    country_income_per_year = "Country Analytical History"
+    raw = pd.read_excel(INCOME_PATH, sheet_name=country_income_per_year, header=5, nrows=218, usecols="A:AO") # load until Zimbabwe (the last one before old former countries and a footnote appear, so we pass nrows=218)
+    raw = raw.rename(columns={raw.columns[0]: "iso3_code", raw.columns[1]: "Country"}) # same as for gdp so we have equal country header names
+    income = raw.melt(id_vars=["iso3_code"], value_vars=YEAR_COLUMNS_INT, var_name="year", value_name="income_group") # same as for gdp: conversion from wide to long
+    income["income_group"] = income["income_group"].replace("..", pd.NA) # as stated in 01-aw-all-raw.ipynb: "Observation: Some cells contain only '..' which means 'not applicable' as is explained in the Thresholds Sheet prosa where they mentioned in footnote /7 (row 33) that the lending levels were renumbered at some point which is why some values became useless."
+    income["income_group"] = pd.Categorical(income["income_group"], categories=["L", "LM", "UM", "H"], ordered=True)
+    income["year"] = income["year"].astype(int)
+    logger.info(f"Income types: {income.dtypes}")
+    logger.info(f"Income Value counts: {income["income_group"].value_counts(dropna=False)}")
+    assert not income.duplicated(["iso3_code", "year"]).any()
+
+    return income[["iso3_code", "year", "income_group"]]
 
 
 def add_food_categories(df: pd.DataFrame) -> pd.DataFrame:
