@@ -41,3 +41,18 @@ Affects: We risk that the exact same dataset will no longer be available or no l
          years, so that our implementation does not break simply because of new years as well as providing reproducible outcomes.
 Checked: FAOSTAT provides interactive filters for the years to be downloaded, but the download link we use is a living updated bulk download.
 
+## D4: Income Level Operationalization
+
+Options: GDP per capita + current US$ | GDP per capita + constant US$ | GDP per capita + PPP + current international $ | GDP per capita + PPP + constant 2021 international $ | GNI per capita + Atlas method
+Choice: Two sets together: GDP per capita + PPP + constant 2021 international $ and the GNI per capita + Atlas method
+Reason: The income group labels in the oghist dataset (L, LM, UM, H) are based on the GNI, we want to use them for group-based filtering
+        and coloring, but the gdp is continuous and is more suitable to be used for its own correlations: it is correct for price
+        levels across countries and corrects inflation too, while the GNI does neither of that. For comparing across countries, we
+        need the gdp, not the gni.
+Affects: The amount of data tables we have to join and visualization filters we have to implement, as well as the outcomes that become
+        possible.
+Checked: https://databank.worldbank.org/metadataglossary/world-development-indicators/series/NY.GDP.PCAP.PP.KD
+         https://datahelpdesk.worldbank.org/knowledgebase/articles/201175-how-does-the-world-bank-code-its-indicators
+         https://datahelpdesk.worldbank.org/knowledgebase/articles/114944-what-is-an-international-dollar
+         https://datahelpdesk.worldbank.org/knowledgebase/articles/114942-what-is-the-difference-between-current-and-constan
+
