@@ -27,3 +27,17 @@ Reason: The overlapping and with available data years are 2010-2013:
 Affects: Which columns we drop for the exceeding but unused ones in the other datasets and how
         many years we can span in the visualizations.
 Checked: Looked into all datasets and sheets.
+
+## D3: Reproducible Dataset Versions
+
+Options: Committing the raw dataset downloads to git (hundrets of megabytes in the repo) | Stating the version and date when we downloaded
+Choice: The version that we downloaded is documented here and in the readme. The big files will be git-ignored and other people have to download
+        them on their own from the Live Websites.
+Reason: Raw datasets are simply too big and this would not be a good practice.
+Affects: We risk that the exact same dataset will no longer be available or no longer be the same in any point in the future from now on.
+         However, the usual practice by those institutions who provide them, is, to accumulate new live data year by year as new columns,
+         and leave the old historic data as is, unchanged, so the datasets will grow and the data we have today will still be part of future
+         downloads. This also means, our code needs to be aware of that and extract the years we committed ourselves to (see D2), and drop any future
+         years, so that our implementation does not break simply because of new years as well as providing reproducible outcomes.
+Checked: FAOSTAT provides interactive filters for the years to be downloaded, but the download link we use is a living updated bulk download.
+
