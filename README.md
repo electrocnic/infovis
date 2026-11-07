@@ -140,7 +140,7 @@ Checked: ...
 Example:
 
 ```md
-## D1: Mapping fiscal year → data year
+## D1: Mapping fiscal year to data year
 Options: FY = Y+2 (GNI data year) | FY in force during Y
 Choice: FY = Y+2
 Reason: After some online research, we conclude that the actual data in these rows is collected within a calendar

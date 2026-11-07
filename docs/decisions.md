@@ -1,6 +1,10 @@
-# Decision Records (ADRs) as described in our README.md
+# Decision Records (ADRs)
 
-## D1: Mapping fiscal year → data year
+as described in our README.md
+
+# Datasources and Scopes
+
+## D1: Mapping fiscal year to data year
 
 Options: FY = Y+2 (GNI data year) | FY in force during Y
 Choice: FY = Y+2
@@ -56,3 +60,18 @@ Checked: https://databank.worldbank.org/metadataglossary/world-development-indic
          https://datahelpdesk.worldbank.org/knowledgebase/articles/114944-what-is-an-international-dollar
          https://datahelpdesk.worldbank.org/knowledgebase/articles/114942-what-is-the-difference-between-current-and-constan
 
+# FAOSTAT Dataset
+
+## D5: Wording "Consumption" vs. "Supply"
+
+Options: Consumption | Supply
+Choice: Supply
+Reason: No data is available that actually measures consumption. We therefore should not wrongly claim that we visualize consumption
+        when it is in reality the total supply, including waste and unused food products.
+Affects: The words in the report and the visualizations
+Checked: Datasets
+
+## D6: FAO Elements to keep or drop
+
+Options: 21 elements per item
+        TBD
