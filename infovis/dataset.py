@@ -17,9 +17,8 @@ FAO_ELEMENTS = "FoodBalanceSheets_E_Elements.csv"
 FAO_FLAGS = "FoodBalanceSheets_E_Flags.csv"
 FAO_AREA_CODES = "FoodBalanceSheets_E_AreaCodes.csv"
 # FAO_ITEM_CODES = "FoodBalanceSheets_E_ItemCodes.csv" - this one is empty, the README explains that we can download a separate item codes table from fao.
-FAO_ITEM_CODES = "FAOSTAT_data_item_group_11-6-2026.csv" # not included in the zip.
-FAO_COUNTRY_REGION_MAPPING = "FAOSTAT_data_country_region_11-6-2026.csv" # not included in the zip. also we installed pycountry which does the same thing."
-
+FAO_ITEM_CODES = "FAOSTAT_data_item_group_11-6-2026.csv"  # not included in the zip.
+FAO_COUNTRY_REGION_MAPPING = "FAOSTAT_data_country_region_11-6-2026.csv"  # not included in the zip. also we installed pycountry which does the same thing."
 
 GDP_INTERNAL_CSV = "API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1629.csv"
 GDP_COUNTRY_CODES = "Metadata_Country_API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1629.csv"
@@ -79,7 +78,7 @@ def load_fao() -> pd.DataFrame:
                     errors="coerce",
                 )
 
-                # keep only the years used by the project.
+                # keep only the years used in the project
                 chunk = chunk[chunk["Year"].between(2010, 2023)]
 
                 population_rows = chunk[
@@ -278,7 +277,79 @@ def load_income_groups() -> pd.DataFrame:
 
 
 def add_food_categories(df: pd.DataFrame) -> pd.DataFrame:
-    raise NotImplementedError
+    item_groups = pd.read_csv(
+        RAW_DATA_DIR / FAO_ITEM_CODES,
+        dtype={
+            "Item Group Code": "string",
+            "Item Code": "string",
+        },
+    )
+
+    item_groups = item_groups[
+        item_groups["Domain Code"] == "FBS"
+        ].copy()
+
+    # we need to exclude rows with extra general codes
+    general_item_group_codes = [
+        "2901",  # Grand Total
+        "2903",  # Vegetal Products
+        "2941",  # Animal Products
+    ]
+
+    is_general_item_group = item_groups["Item Group Code"].isin(
+        general_item_group_codes
+    )
+
+    food_groups = item_groups[~is_general_item_group].copy()
+
+    food_groups = food_groups[["Item Code", "Item Group"]
+    ].rename(
+        columns={
+            "Item Code": "item_code",
+            "Item Group": "food_group",
+        })
+
+    origins = item_groups[
+        item_groups["Item Group Code"].isin(
+            [
+                "2903",
+                "2941",
+            ]
+        )
+    ][["Item Code", "Item Group"]
+    ].rename(
+        columns={
+            "Item Code": "item_code",
+            "Item Group": "origin",
+        }
+    )
+
+    origins["origin"] = origins["origin"].replace(
+        {
+            "Vegetal Products": "Plant-based",
+            "Animal Products": "Animal-based",
+        }
+    )
+
+    categories = food_groups.merge(
+        origins,
+        on="item_code",
+        how="inner",
+        validate="one_to_one",
+    )
+
+    df = df.copy()
+    df["item_code"] = df["item_code"].astype("string")
+
+    df = df.merge(
+        categories,
+        on="item_code",
+        how="inner",
+        validate="many_to_one",
+    )
+
+    return df
+
 
 def merge_data(
         food: pd.DataFrame,
@@ -293,15 +364,13 @@ def main():
     logger.info("Loading faostat")
     food = load_fao()
 
+    logger.info("Adding food categories")
+    food = add_food_categories(food)
+
     # debug
     print(food.head())
     print(food.shape)
-
-    logger.success("FAOSTAT loading test completed")
     return
-
-    logger.info("Adding food categories")
-    food = add_food_categories(food)
 
     logger.info("Loading world bank gdp dataset")
     gdp, countries = load_gdp()
