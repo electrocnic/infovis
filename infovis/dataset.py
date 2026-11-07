@@ -37,8 +37,8 @@ FOOD_ELEMENTS = {
 
 OUTPUT_PATH = PROCESSED_DATA_DIR / "food_gdp_income.csv"
 
-
-YEAR_COLUMNS = [str(y) for y in range(2010, 2024)] # as of our ADR D2 2013-2023 (range in python excludes the last number)
+YEAR_COLUMNS = [str(y) for y in
+                range(2010, 2024)]  # as of our ADR D2 2013-2023 (range in python excludes the last number)
 YEAR_COLUMNS_INT = list(range(2010, 2024))
 
 app = typer.Typer()
@@ -99,11 +99,9 @@ def load_fao() -> pd.DataFrame:
                     & (chunk["Item"] != "Population")
                     ].copy()
 
-                # save the selected rows from this chunk.
                 population_parts.append(population_rows)
                 food_parts.append(food_rows)
 
-        # combine the selected rows
         food = pd.concat(food_parts, ignore_index=True)
         population = pd.concat(population_parts, ignore_index=True)
 
@@ -248,16 +246,10 @@ def load_fao_country_mapping() -> pd.DataFrame:
     # convert to pd to join iso codes with fao
     iso_rows_pd = pd.DataFrame(iso_rows)
 
-    mapping = areas.merge(
-        iso_rows_pd,
-        on="m49_code",
-        how="left",
-    )
+    mapping = areas.merge(iso_rows_pd, on="m49_code", how="left")
 
     # drop general naming like World, Europe, Africa and keep only countries with iso codes
-    mapping = mapping[
-        mapping["iso3_code"].notna()
-    ]
+    mapping = mapping[mapping["iso3_code"].notna()]
 
     mapping = mapping[
         [
@@ -277,30 +269,37 @@ def load_gdp() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     # first load the raw files
     with ZipFile(GDP_PATH) as zip_file:
         with zip_file.open(GDP_COUNTRY_CODES) as csv_file:
-            raw_country_codes_meta = pd.read_csv(csv_file).dropna(axis=1, how="all") # drop all columns that have only empty rows
+            raw_country_codes_meta = pd.read_csv(csv_file).dropna(axis=1,
+                                                                  how="all")  # drop all columns that have only empty rows
             logger.info(f"GDP Country Codes Meta Rows and Cols: {raw_country_codes_meta.shape}")
         with zip_file.open(GDP_INDICATOR) as csv_file:
-            raw_indicator_meta = pd.read_csv(csv_file).dropna(axis=1, how="all") # drop all columns that have only empty rows
+            raw_indicator_meta = pd.read_csv(csv_file).dropna(axis=1,
+                                                              how="all")  # drop all columns that have only empty rows
             logger.info(f"GDP Indicator Meta Rows and Cols: {raw_indicator_meta.shape}")
         with zip_file.open(GDP_INTERNAL_CSV) as csv_file:
-            raw = pd.read_csv(csv_file, skiprows=4).dropna(axis=1, how="all") # drop all columns that have only empty rows (in this case 1960 to 1989)
+            raw = pd.read_csv(csv_file, skiprows=4).dropna(axis=1,
+                                                           how="all")  # drop all columns that have only empty rows (in this case 1960 to 1989)
             logger.info(f"GDP Main data Rows and Cols: {raw.shape}")
 
     # now we have the raw files and need to convert their wide shape into FAO's long shape (ours is one row per country and one col per year, FAO's is 
     # one row per country and year)
     gdp = raw.melt(id_vars=["Country Code"], value_vars=YEAR_COLUMNS, var_name="year", value_name="gdp_per_capita_ppp")
-    gdp["year"] = gdp["year"].astype(int) # match FAO's type for years
-    gdp = gdp.rename(columns={"Country Code": "iso3_code"}) # match FAO's key for countries
+    gdp["year"] = gdp["year"].astype(int)  # match FAO's type for years
+    gdp = gdp.rename(columns={"Country Code": "iso3_code"})  # match FAO's key for countries
 
     return gdp, raw_indicator_meta, raw_country_codes_meta
 
 
 def load_income_groups() -> pd.DataFrame:
     country_income_per_year = "Country Analytical History"
-    raw = pd.read_excel(INCOME_PATH, sheet_name=country_income_per_year, header=5, nrows=218, usecols="A:AO") # load until Zimbabwe (the last one before old former countries and a footnote appear, so we pass nrows=218)
-    raw = raw.rename(columns={raw.columns[0]: "iso3_code", raw.columns[1]: "Country"}) # same as for gdp so we have equal country header names
-    income = raw.melt(id_vars=["iso3_code"], value_vars=YEAR_COLUMNS_INT, var_name="year", value_name="income_group") # same as for gdp: conversion from wide to long
-    income["income_group"] = income["income_group"].replace("..", pd.NA) # as stated in 01-aw-all-raw.ipynb: "Observation: Some cells contain only '..' which means 'not applicable' as is explained in the Thresholds Sheet prosa where they mentioned in footnote /7 (row 33) that the lending levels were renumbered at some point which is why some values became useless."
+    raw = pd.read_excel(INCOME_PATH, sheet_name=country_income_per_year, header=5, nrows=218,
+                        usecols="A:AO")  # load until Zimbabwe (the last one before old former countries and a footnote appear, so we pass nrows=218)
+    raw = raw.rename(columns={raw.columns[0]: "iso3_code",
+                              raw.columns[1]: "Country"})  # same as for gdp so we have equal country header names
+    income = raw.melt(id_vars=["iso3_code"], value_vars=YEAR_COLUMNS_INT, var_name="year",
+                      value_name="income_group")  # same as for gdp: conversion from wide to long
+    income["income_group"] = income["income_group"].replace("..",
+                                                            pd.NA)  # as stated in 01-aw-all-raw.ipynb: "Observation: Some cells contain only '..' which means 'not applicable' as is explained in the Thresholds Sheet prosa where they mentioned in footnote /7 (row 33) that the lending levels were renumbered at some point which is why some values became useless."
     income["income_group"] = pd.Categorical(income["income_group"], categories=["L", "LM", "UM", "H"], ordered=True)
     income["year"] = income["year"].astype(int)
     logger.info(f"Income types: {income.dtypes}")
@@ -335,7 +334,6 @@ def add_food_categories(df: pd.DataFrame) -> pd.DataFrame:
     )
 
     food_groups = item_groups[~is_general_item_group].copy()
-
     food_groups = food_groups[["Item Code", "Item Group"]
     ].rename(
         columns={
@@ -357,7 +355,6 @@ def add_food_categories(df: pd.DataFrame) -> pd.DataFrame:
             "Item Group": "origin",
         }
     )
-
     origins["origin"] = origins["origin"].replace(
         {
             "Vegetal Products": "Plant-based",
@@ -365,12 +362,7 @@ def add_food_categories(df: pd.DataFrame) -> pd.DataFrame:
         }
     )
 
-    categories = food_groups.merge(
-        origins,
-        on="item_code",
-        how="inner",
-        validate="one_to_one",
-    )
+    categories = food_groups.merge(origins, on="item_code", how="inner", validate="one_to_one")
 
     df = df.copy()
     df["item_code"] = df["item_code"].astype("string")
@@ -389,8 +381,35 @@ def merge_data(
         food: pd.DataFrame,
         gdp: pd.DataFrame,
         income: pd.DataFrame,
+        countries: pd.DataFrame,
 ) -> pd.DataFrame:
-    raise NotImplementedError
+    regions = countries[["Country Code", "Region"]].copy()
+    regions = regions.rename(columns={"Country Code": "iso3_code", "Region": "region"})
+
+    final_ds = food.merge(gdp, on=["iso3_code", "year"], how="left", validate="many_to_one")
+    final_ds = final_ds.merge(income, on=["iso3_code", "year"], how="left", validate="many_to_one")
+    final_ds = final_ds.merge(regions, on="iso3_code", how="left", validate="many_to_one")
+
+    report_columns = [
+        "country",
+        "iso3_code",
+        "region",
+        "income_group",
+        "year",
+        "food_item",
+        "food_group",
+        "origin",
+        "food_supply_kg_per_capita_year",
+        "food_supply_kcal_per_capita_day",
+        "protein_supply_g_per_capita_day",
+        "fat_supply_g_per_capita_day",
+        "population",
+        "gdp_per_capita_ppp",
+    ]
+
+    final_ds = final_ds[report_columns]
+
+    return final_ds
 
 
 @app.command()
@@ -404,21 +423,15 @@ def main():
     # debug
     print(food.head())
     print(food.shape)
-    return
 
     logger.info("Loading world bank gdp dataset")
-    gdp, countries = load_gdp()
-    return
+    gdp, _, countries = load_gdp()
 
     logger.info("Loading World Bank income groups")
     income = load_income_groups()
 
     logger.info("joining three datasets")
-    final = merge_data(
-        food,
-        gdp,
-        income,
-    )
+    final = merge_data(food, gdp, income, countries)
 
     logger.info(f"Writing output to {OUTPUT_PATH}")
     PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
