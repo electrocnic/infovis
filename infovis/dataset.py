@@ -268,8 +268,27 @@ def load_fao_country_mapping() -> pd.DataFrame:
     return mapping
 
 
-def load_gdp() -> tuple[pd.DataFrame, pd.DataFrame]:
-    raise NotImplementedError
+def load_gdp() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    # first load the raw files
+    with ZipFile(GDP_PATH) as zip_file:
+        with zip_file.open(GDP_COUNTRY_CODES) as csv_file:
+            raw_country_codes_meta = pd.read_csv(csv_file).dropna(axis=1, how="all") # drop all columns that have only empty rows
+            logger.info(f"GDP Country Codes Meta Rows and Cols: {raw_country_codes_meta.shape}")
+        with zip_file.open(GDP_INDICATOR) as csv_file:
+            raw_indicator_meta = pd.read_csv(csv_file).dropna(axis=1, how="all") # drop all columns that have only empty rows
+            logger.info(f"GDP Indicator Meta Rows and Cols: {raw_indicator_meta.shape}")
+        with zip_file.open(GDP_INTERNAL_CSV) as csv_file:
+            raw = pd.read_csv(csv_file, skiprows=4).dropna(axis=1, how="all") # drop all columns that have only empty rows (in this case 1960 to 1989)
+            logger.info(f"GDP Main data Rows and Cols: {raw.shape}")
+
+    # now we have the raw files and need to convert their wide shape into FAO's long shape (ours is one row per country and one col per year, FAO's is 
+    # one row per country and year)
+    year_columns = [str(y) for y in range(2010, 2024)] # as of our ADR D2 2013-2023 (range in python excludes the last number)
+    gdp = raw.melt(id_vars=["Country Code"], value_vars=year_columns, var_name="year", value_name="gdp_per_capita_ppp")
+    gdp["year"] = gdp["year"].astype(int) # match FAO's type for years
+    gdp = gdp.rename(columns={"Country Code": "iso3_code"}) # match FAO's key for countries
+
+    return gdp, raw_indicator_meta, raw_country_codes_meta
 
 
 def load_income_groups() -> pd.DataFrame:
