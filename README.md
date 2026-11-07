@@ -71,6 +71,8 @@ pip freeze > requirements.txt
 1. download the raw datasets and place them in `data/raw`
    Datasets to download are:
    - https://bulks-faostat.fao.org/production/FoodBalanceSheets_E_All_Data_(Normalized).zip (save it as `data/raw/FoodBalanceSheets_E_All_Data_Normalized.zip`)
+   - https://www.fao.org/faostat/en/#definitions then click on the page on "Country/Region" and then on the download button, save it as `data/raw/FAOSTAT_data_country_region_11-6-2026.csv`. The site does not provide a deeplink for this download.
+   - https://www.fao.org/faostat/en/#definitions then click on the page on "Item Group" and then on the download button, save it as `data/raw/FAOSTAT_data_item_group_11-6-2026.csv`. The site does not provide a deeplink for this download.
    - https://ddh-openapi.worldbank.org/resources/DR0095334/download (save it as `data/raw/OGHIST.xlsx`)
    - https://api.worldbank.org/v2/en/indicator/NY.GDP.PCAP.PP.KD?downloadformat=csv (save it as `data/raw/world_bank_gdp_ppp.zip`)
 2. run the dataset.py by `source .venv/Scripts/activate && python -m infovis.dataset`
@@ -108,3 +110,47 @@ IMPORTANT: after any "pip install", restart the jupyter kernel or it won't see t
 
 Run `notebooks/01-aw-all-raw.ipynb` first, which shows some overview of the raw datasets (TODO: same things in this file for the oghist and gdp),
 then run `notebooks/01-aw-fao-filtered.ipynb` which shows our filtered/reshaped/processed imports (Also still a lot of TODOs)
+
+# Decision Records (ADRs)
+
+After struggling with multiple possible choices for different inclusion criterias and which things to aggregate and which not, the question came up of how to deal with that?
+The answer is decision records, and a decision tree.
+
+## Decision Tree
+
+1. Is the option even correct/applicable? Is it wrong? (Aggregates in the raw dataset for example) - Simply drop it.
+2. Is the option defined by the Research Question? - Take it, else go on with the next steps. - Kind: Operationalization.
+3. How much does it cost/increase the complexity, to keep two or more options? - Keep cheap extra options and decide at a later point, if possible let the user choose in an interactive visualization. If expensive to keep or to implement, drop it.
+4. Will including additional options actually affect the results? - If not sure, compare the most plausible option with the others. If the outcomes are the same, drop them. If they are different, report and document that, then decide whether to include or drop them.
+5. If an option seems to be "likely irrelevant", still document this decision/interpretation/choice.
+
+## ADR format
+
+We place it in `docs/decisions.md` and it looks like this, leaned on https://github.com/adr/madr/blob/develop/template/adr-template-bare-minimal.md (https://github.com/adr/madr), but compacted to oneliners in our case:
+
+```md
+## D#: Title
+Options: A | B
+Choice: ...
+Reason: ...
+Affects: ...
+Checked: ...
+```
+
+Example:
+
+```md
+## D1: Mapping fiscal year → data year
+Options: FY = Y+2 (GNI data year) | FY in force during Y
+Choice: FY = Y+2
+Reason: After some online research, we conclude that the actual data in these rows is collected within a calendar
+        year X (for example 2015), and when this year is finished, it will become available for a dataset earliest
+        in X+1 (2016), and the Fiscal Year therefore begins earliest in X+1 and has to end in X+2 (2016-2027),
+        therefore the FY are always 2 ahead of the calendar years. (A FY is named after the year it ends in).
+        However, this is not always reliable +2. But, we have a simple evidence that we can use:
+        OGHIST.xlsx: Sheet "Thresholds", Rows 6 and 7 are linking those calendar years with fiscal years.
+Affects: "How rich was that country in that year" is answered correctly now, but "Which label did that country have in that year"
+        might get skewed now sometimes. (Some countries had name changes over time, for example: Yugoslavia).
+Checked: OGHIST "Thresholds" Rows 6+7
+```
+
