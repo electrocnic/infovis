@@ -74,4 +74,12 @@ Checked: Datasets
 ## D6: FAO Elements to keep or drop
 
 Options: 21 elements per item
-        TBD
+        1. Per capita: #645 (kg), #664 (kcal), #674 (protein), #684 (fat) (kg/cap/yr, the others per day)
+        2. The same as absolute totals: #5142 (Food), #661 (kcal), #671 (protein), #681 (fat) (1000 t, million kcal, t). They are redundant, because per capita * population gives them back.
+        3. Supply chain (balance), 12 elements in 1000 t: Production, Import, Export, Stock Variation, Domestic supply, Feed, Seed, Losses, Processing, Other uses, Tourist consumption, Residuals.
+        4. Population, #511 (1000 No)
+Choice: 1 + 4
+Reason: Minimize the final filtered and preprocessed dataset that we use while allowing us to answer all research questions.
+Affects: What we can analyze. We drop the families 2 and 3, so these elements are no longer available for the task.
+Checked: the 01-aw-all-raw.ipynb notebook has two outputs using `elements_and_unit_groups` and `FOOD_ELEMENTS`, which are the measurement of this ADR.
+
