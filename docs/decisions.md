@@ -83,3 +83,33 @@ Reason: Minimize the final filtered and preprocessed dataset that we use while a
 Affects: What we can analyze. We drop the families 2 and 3, so these elements are no longer available for the task.
 Checked: the 01-aw-all-raw.ipynb notebook has two outputs using `elements_and_unit_groups` and `FOOD_ELEMENTS`, which are the measurement of this ADR.
 
+## D7: Measurements (kg/year, g/day, protein, fat, kcal, ...)
+
+Options: Decide per visualization | Normalize to one measurement for everything | Show several measurements | Drop some
+Choice: Decide per visualization and keep several measurements
+Reason: These things can be chosen as late as possible, allowing us to have more flexibility and less cognitive burden right now,
+        but also we should keep several measurements because some of them mean mass (kg) while others mean energy (kcal), which
+        are not easily convertable to the other.
+Affects: Visualization Correctness, Amount of Effort and nothing changes in the dataset.
+Checked: Same as D6
+
+## D8: Population
+
+Options: Take the FAO population counts as is | multiply by *1000 to get individual people count
+Choice: Multiply by 1000
+Reason: "Population" intuitively more likely reads like "Persons".
+Affects: The labels in the report and the visualization, no other real effects.
+Checked: FAO states that the population column is 1000 No as Unit.
+
+## D9: How do we treat Zeros and NaNs?
+
+Options: 1. For the Zeros: Treat 0 as a measured value 0 | Treat 0 as NaN
+         2. For the NaNs: Drop the entire row | Draw visualization plotting only where data is available and accept gaps
+Choice: 0 are measured real values, not NaN. NaN rows will not be dropped except the entire row consists only of NaN.
+Reason: Dropping the entire row where only a few columns have NaN would throw away good data and reduce our visualization completeness and variety.
+        Zeros are also good data that should be visualized too.
+Affects: Visualization Correctness and Completeness.
+Checked: https://openknowledge.fao.org/server/api/core/bitstreams/28cfd24e-81a9-4ebc-b2b5-4095fe5b1dab/content/cc8166en.html is a PDF from FAOSTAT which states:
+         "• A blank means that data are not available or that aggregates cannot be calculated because of missing data for the years shown.
+          • 0 or 0.0 means zero or a number that is small enough to round to zero at the displayed number of decimal places"
+          
