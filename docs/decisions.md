@@ -1,15 +1,29 @@
 # Decision Records (ADRs) as described in our README.md
 
 ## D1: Mapping fiscal year → data year
+
 Options: FY = Y+2 (GNI data year) | FY in force during Y
 Choice: FY = Y+2
 Reason: After some online research, we conclude that the actual data in these rows is collected within a calendar
-        year X (for example 2015), and when this year is finished, it will become available for a dataset earliest
-        in X+1 (2016), and the Fiscal Year therefore begins earliest in X+1 and has to end in X+2 (2016-2027),
-        therefore the FY are always 2 ahead of the calendar years. (A FY is named after the year it ends in).
-        However, this is not always reliable +2. But, we have a simple evidence that we can use:
-        OGHIST.xlsx: Sheet "Thresholds", Rows 6 and 7 are linking those calendar years with fiscal years.
-Affects: "How rich was that country in that year" is answered correctly now, but "Which label did that country have in that year"
-        might get skewed now sometimes. (Some countries had name changes over time, for example: Yugoslavia).
+year X (for example 2015), and when this year is finished, it will become available for a dataset earliest
+in X+1 (2016), and the Fiscal Year therefore begins earliest in X+1 and has to end in X+2 (2016-2027),
+therefore the FY are always 2 ahead of the calendar years. (A FY is named after the year it ends in).
+However, this is not always reliable +2. But, we have a simple evidence that we can use:
+OGHIST.xlsx: Sheet "Thresholds", Rows 6 and 7 are linking those calendar years with fiscal years,
+as well as the sheet we actually use, "Country Analytical History" rows 5 and 6.
+Affects: "How rich was that country in that year" is answered correctly now, but the income group (L, LM, UM, H) might
+change for a few country-years when they are close to the threshold, i.e. get a different label next year.
 Checked: OGHIST "Thresholds" Rows 6+7
 
+## D2: Available and Overlapping Year ranges in our datasets
+
+Options: 2010-2023, 1960-2025, 1987-2025
+Choice: 2010-2023
+Reason: The overlapping and with available data years are 2010-2013:
+        FAOSTAT: 2010-2023
+        GDP: 1960 to 2025, but data is only available from 1990 to 2025
+        OGHIST "Country Analytical History" FY89-FY27/1987-2025.
+        OGHIST "Thresholds" calendar years 1970-2025 (FY27). The first columns have no FY.
+Affects: Which columns we drop for the exceeding but unused ones in the other datasets and how
+        many years we can span in the visualizations.
+Checked: Looked into all datasets and sheets.
