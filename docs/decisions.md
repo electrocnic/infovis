@@ -23,7 +23,7 @@ Checked: OGHIST "Thresholds" Rows 6+7
 
 Options: 2010-2023, 1960-2025, 1987-2025
 Choice: 2010-2023
-Reason: The overlapping and with available data years are 2010-2013:
+Reason: The overlapping and with available data years are 2010-2023:
         FAOSTAT: 2010-2023
         GDP: 1960 to 2025, but data is only available from 1990 to 2025
         OGHIST "Country Analytical History" FY89-FY27/1987-2025.
@@ -39,9 +39,10 @@ Choice: The version that we downloaded is documented here and in the readme. The
         them on their own from the Live Websites.
 Reason: Raw datasets are simply too big and this would not be a good practice.
 Affects: We risk that the exact same dataset will no longer be available or no longer be the same in any point in the future from now on.
-         However, the usual practice by those institutions who provide them, is, to accumulate new live data year by year as new columns,
-         and leave the old historic data as is, unchanged, so the datasets will grow and the data we have today will still be part of future
-         downloads. This also means, our code needs to be aware of that and extract the years we committed ourselves to (see D2), and drop any future
+         Practices by those institutions who provide them, include, to accumulate new live data year by year as new columns,
+         and leave the old historic data either as is, unchanged, or eventually revise them, so future downloads will not really reproduce earlier ones one by one.
+         Also, the datasets will grow and the data we have today will still be part of future downloads. This also means, our code needs to be aware of that and
+         extract the years we committed ourselves to (see D2), and drop any future
          years, so that our implementation does not break simply because of new years as well as providing reproducible outcomes.
 Checked: FAOSTAT provides interactive filters for the years to be downloaded, but the download link we use is a living updated bulk download.
 
@@ -109,7 +110,8 @@ Choice: 0 are measured real values, not NaN. NaN rows will not be dropped except
 Reason: Dropping the entire row where only a few columns have NaN would throw away good data and reduce our visualization completeness and variety.
         Zeros are also good data that should be visualized too.
 Affects: Visualization Correctness and Completeness.
-Checked: https://openknowledge.fao.org/server/api/core/bitstreams/28cfd24e-81a9-4ebc-b2b5-4095fe5b1dab/content/cc8166en.html is a PDF from FAOSTAT which states:
+Checked: https://openknowledge.fao.org/server/api/core/bitstreams/28cfd24e-81a9-4ebc-b2b5-4095fe5b1dab/content/cc8166en.html is from FAO which states:
          "• A blank means that data are not available or that aggregates cannot be calculated because of missing data for the years shown.
           • 0 or 0.0 means zero or a number that is small enough to round to zero at the displayed number of decimal places"
-          
+
+## 
