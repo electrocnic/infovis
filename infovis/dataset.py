@@ -412,8 +412,7 @@ def merge_data(
     return final_ds
 
 
-@app.command()
-def main():
+def load_merged_dataset() -> pd.DataFrame:
     logger.info("Loading faostat")
     food = load_fao()
 
@@ -421,8 +420,8 @@ def main():
     food = add_food_categories(food)
 
     # debug
-    print(food.head())
-    print(food.shape)
+    logger.info(food.head())
+    logger.info(food.shape)
 
     logger.info("Loading world bank gdp dataset")
     gdp, _, countries = load_gdp()
@@ -432,6 +431,13 @@ def main():
 
     logger.info("joining three datasets")
     final = merge_data(food, gdp, income, countries)
+    return final
+
+
+
+@app.command()
+def main():
+    final = load_merged_dataset()
 
     logger.info(f"Writing output to {OUTPUT_PATH}")
     PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
