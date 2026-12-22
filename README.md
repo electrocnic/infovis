@@ -181,6 +181,15 @@ from where it is included in the build. Then call `loadDataset()` in a component
 
 `dist/` uses relative URLs, so it can be served from any path of any static web server.
 
+## Deployment to GitHub Pages
+
+`.github/workflows/pages.yml` lints and builds every push, and publishes `main` to https://electrocnic.github.io/infovis/.
+
+- One-time setup by the repo owner: Settings > Pages > Source: "GitHub Actions". The repo has to be public, or its owner needs a paid GitHub plan.
+- The workflow does not run the Python part. To publish the dataset, commit `public/data/food_gdp_income.csv` (created by `pnpm data`).
+  GitHub rejects files over 100 MB.
+- The published page is public even if the repo is private, and so is the dataset. FAO and World Bank have to be credited as sources on the page.
+
 # Use of AI
 
 Everything up to and including commit `2172c88` was made without AI-generated content.
@@ -190,5 +199,6 @@ List them with `git log --grep='^\[AI\]'`.
 | Commit title | Tool | Generated parts |
 |---|---|---|
 | `[AI] build: set up React + D3 app for G3` | Claude Code (Claude Opus 5.6) | `src/`, `scripts/`, `vite.config.js`, the `d3` and `d3-transition` dependencies and `data` script in `package.json`, `pnpm-lock.yaml`, the title in `index.html`, the README sections "G3: Interactive D3 visualization" and "Use of AI" |
+| `[AI] ci: deploy to GitHub Pages` | Claude Code (Claude Opus 5.6) | `.github/workflows/pages.yml`, the README section "Deployment to GitHub Pages" |
 
 AI is used for setup, examples, DevOps, explanations and as a search engine. The design and implementation of the actual visualizations is our own work.
