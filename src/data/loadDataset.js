@@ -26,8 +26,8 @@ export function parseRow(row) {
   }
 }
 
-export async function loadDataset({ signal } = {}) {
-  const response = await fetch(DATASET_URL, { signal })
+export async function loadDataset() {
+  const response = await fetch(DATASET_URL)
   // The Vite dev server answers unknown paths with index.html and status 200.
   const isHtml = response.headers.get('content-type')?.includes('text/html')
   if (!response.ok || isHtml) {

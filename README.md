@@ -68,6 +68,9 @@ pip freeze > requirements.txt
 
 # Use the repo with real datasets
 
+The committed `public/data/food_gdp_income.csv` was exported from downloads of 2026-12-22 and has 213,390 rows. The A1 notebooks used older downloads (206,292 rows).
+The World Bank changes the file names inside its GDP zip between downloads. If `dataset.py` does not find them, adapt the three `GDP_...` file names there.
+
 1. download the raw datasets and place them in `data/raw`
    Datasets to download are:
    - https://bulks-faostat.fao.org/production/FoodBalanceSheets_E_All_Data_(Normalized).zip (save it as `data/raw/FoodBalanceSheets_E_All_Data_Normalized.zip`)
@@ -158,7 +161,7 @@ Checked: OGHIST "Thresholds" Rows 6+7
 
 # G3: Interactive D3 visualization
 
-React + Vite + D3 web app in `src/`. The code there is only setup with toy data, the actual visualizations are still to be done by us.
+React + Vite + D3 web app in `src/`. The code there is only setup with simple placeholder charts, the actual visualizations are still to be done by us.
 
 ```bash
 pnpm install
@@ -170,19 +173,20 @@ pnpm preview    # serves dist/ locally
 
 | Path | Purpose |
 |---|---|
-| `src/visualizations/` | Our three visualizations (placeholders for now); `index.js` lists their paths and titles |
+| `src/visualizations/index.js` | Lists paths and titles of our three visualizations |
+| `src/visualizations/Visualization1.jsx` | Placeholder, pattern 1: D3 calculates scales, React renders the SVG |
+| `src/visualizations/Visualization2.jsx` | Placeholder, pattern 2: D3 renders and animates inside a React `ref` |
+| `src/visualizations/Visualization3.jsx` | Placeholder, table with facts about the dataset |
 | `src/pages/Dashboard.jsx` | Landing page, shows all three with the `compact` prop for a simplified version |
 | `src/pages/Layout.jsx` | Navigation around every page |
-| `src/examples/ReactRenderedBars.jsx` | Pattern 1: D3 calculates scales, React renders the SVG |
-| `src/examples/D3RenderedBars.jsx` | Pattern 2: D3 renders and animates inside a React `ref` |
-| `src/data/loadDataset.js` | Loads and types the dataset CSV, not used by any component yet |
+| `src/data/` | Loads and types the dataset CSV once; every visualization gets the rows as its `data` prop |
 | `src/main.jsx` | App entry; its `d3-transition` import keeps `.transition()` working in the production build |
 | `scripts/copy-dataset.mjs` | Copies the dataset into the web app (`pnpm data`) |
 
 Routes: `/#/` is the dashboard, `/#/visualization-1` to `/#/visualization-3` are the single visualizations.
 
-To use the real dataset, run `python -m infovis.dataset` and then `pnpm data`. This copies `data/processed/food_gdp_income.csv` to `public/data/`,
-from where it is included in the build. Then call `loadDataset()` in a component.
+To update the dataset, run `python -m infovis.dataset` and then `pnpm data`. This copies `data/processed/food_gdp_income.csv` to `public/data/`,
+from where it is included in the build. Commit that copy to publish it.
 
 `dist/` uses relative URLs, so it can be served from any path of any static web server.
 
@@ -191,9 +195,8 @@ from where it is included in the build. Then call `loadDataset()` in a component
 `.github/workflows/pages.yml` lints and builds every push, and publishes `main` to https://electrocnic.github.io/infovis/.
 
 - One-time setup by the repo owner: Settings > Pages > Source: "GitHub Actions". The repo has to be public, or its owner needs a paid GitHub plan.
-- The workflow does not run the Python part. To publish the dataset, commit `public/data/food_gdp_income.csv` (created by `pnpm data`).
-  GitHub rejects files over 100 MB.
-- The published page is public even if the repo is private, and so is the dataset. FAO and World Bank have to be credited as sources on the page.
+- The workflow does not run the Python part, it publishes the committed `public/data/food_gdp_income.csv`.
+- The published page is public even if the repo is private, and so is the dataset. FAO and World Bank have to be credited as sources on the page (see the footer in `src/pages/Layout.jsx`).
 
 # Use of AI
 
@@ -206,5 +209,7 @@ List them with `git log --grep='^\[AI\]'`.
 | `[AI] build: set up React + D3 app for G3` | Claude Code (Claude Opus 5.6) | `src/`, `scripts/`, `vite.config.js`, the `d3` and `d3-transition` dependencies and `data` script in `package.json`, `pnpm-lock.yaml`, the title in `index.html`, the README sections "G3: Interactive D3 visualization" and "Use of AI" |
 | `[AI] ci: deploy to GitHub Pages` | Claude Code (Claude Opus 5.6) | `.github/workflows/pages.yml`, the README section "Deployment to GitHub Pages" |
 | `[AI] feat: add routes for dashboard and three visualizations` | Claude Code (Claude Opus 5.6) | `react-router` dependency, `src/App.jsx`, `src/App.css`, `src/pages/`, the placeholders in `src/visualizations/`, the `compact` prop in `src/examples/D3RenderedBars.jsx`, the README text about routes |
+| `[AI] fix: export dataset from the December downloads` | Claude Code (Claude Opus 5.6) | The three GDP zip file names in `infovis/dataset.py`. `public/data/food_gdp_income.csv` is the output of our own `infovis/dataset.py`, only the export was run by AI |
+| `[AI] feat: use the dataset in the placeholder visualizations` | Claude Code (Claude Opus 5.6) | `src/data/useDataset.js`, the placeholder charts in `src/visualizations/` (they replace `src/examples/`), loading state and source credits in `src/App.jsx`, `src/App.css` and `src/pages/`, the README text about it and about the December downloads |
 
 AI is used for setup, examples, DevOps, explanations and as a search engine. The design and implementation of the actual visualizations is our own work.
