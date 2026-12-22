@@ -20,9 +20,9 @@ FAO_AREA_CODES = "FoodBalanceSheets_E_AreaCodes.csv"
 FAO_ITEM_CODES = "FAOSTAT_data_item_group_11-6-2026.csv"  # not included in the zip.
 FAO_COUNTRY_REGION_MAPPING = "FAOSTAT_data_country_region_11-6-2026.csv"  # not included in the zip. also we installed pycountry which does the same thing."
 
-GDP_INTERNAL_CSV = "API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1629.csv"
-GDP_COUNTRY_CODES = "Metadata_Country_API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1629.csv"
-GDP_INDICATOR = "Metadata_Indicator_API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1629.csv"
+GDP_INTERNAL_CSV = "API_NY.GDP.PCAP.PP.KD_DS2_EN_csv_v2_136.csv"
+GDP_COUNTRY_CODES = "Metadata_Country_API_NY.GDP.PCAP.PP.KD_DS2_EN_csv_v2_136.csv"
+GDP_INDICATOR = "Metadata_Indicator_API_NY.GDP.PCAP.PP.KD_DS2_EN_csv_v2_136.csv"
 
 FOOD_ELEMENTS = {
     "Food supply quantity (kg/capita/yr)":
