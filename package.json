@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "data": "node scripts/copy-dataset.mjs",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
   "dependencies": {
+    "d3": "^7.9.2",
+    "d3-transition": "^3.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
