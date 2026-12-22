@@ -13,7 +13,7 @@ const x = scaleBand()
 const y = scaleLinear().domain([0, 50]).range([HEIGHT - MARGIN.bottom, MARGIN.top])
 
 // Pattern 2: React renders only an empty <svg>, D3 owns everything inside it (joins, axes, transitions).
-export default function D3RenderedBars() {
+export default function D3RenderedBars({ compact = false }) {
   const svgRef = useRef(null)
   const [data, setData] = useState(toyData)
 
@@ -51,7 +51,7 @@ export default function D3RenderedBars() {
   return (
     <>
       <svg ref={svgRef} className="chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Animated bar chart of toy data" />
-      <button type="button" onClick={() => setData(randomToyData())}>Randomize</button>
+      {!compact && <button type="button" onClick={() => setData(randomToyData())}>Randomize</button>}
     </>
   )
 }

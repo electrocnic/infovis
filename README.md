@@ -170,11 +170,16 @@ pnpm preview    # serves dist/ locally
 
 | Path | Purpose |
 |---|---|
+| `src/visualizations/` | Our three visualizations (placeholders for now); `index.js` lists their paths and titles |
+| `src/pages/Dashboard.jsx` | Landing page, shows all three with the `compact` prop for a simplified version |
+| `src/pages/Layout.jsx` | Navigation around every page |
 | `src/examples/ReactRenderedBars.jsx` | Pattern 1: D3 calculates scales, React renders the SVG |
 | `src/examples/D3RenderedBars.jsx` | Pattern 2: D3 renders and animates inside a React `ref` |
 | `src/data/loadDataset.js` | Loads and types the dataset CSV, not used by any component yet |
 | `src/main.jsx` | App entry; its `d3-transition` import keeps `.transition()` working in the production build |
 | `scripts/copy-dataset.mjs` | Copies the dataset into the web app (`pnpm data`) |
+
+Routes: `/#/` is the dashboard, `/#/visualization-1` to `/#/visualization-3` are the single visualizations.
 
 To use the real dataset, run `python -m infovis.dataset` and then `pnpm data`. This copies `data/processed/food_gdp_income.csv` to `public/data/`,
 from where it is included in the build. Then call `loadDataset()` in a component.
@@ -200,5 +205,6 @@ List them with `git log --grep='^\[AI\]'`.
 |---|---|---|
 | `[AI] build: set up React + D3 app for G3` | Claude Code (Claude Opus 5.6) | `src/`, `scripts/`, `vite.config.js`, the `d3` and `d3-transition` dependencies and `data` script in `package.json`, `pnpm-lock.yaml`, the title in `index.html`, the README sections "G3: Interactive D3 visualization" and "Use of AI" |
 | `[AI] ci: deploy to GitHub Pages` | Claude Code (Claude Opus 5.6) | `.github/workflows/pages.yml`, the README section "Deployment to GitHub Pages" |
+| `[AI] feat: add routes for dashboard and three visualizations` | Claude Code (Claude Opus 5.6) | `react-router` dependency, `src/App.jsx`, `src/App.css`, `src/pages/`, the placeholders in `src/visualizations/`, the `compact` prop in `src/examples/D3RenderedBars.jsx`, the README text about routes |
 
 AI is used for setup, examples, DevOps, explanations and as a search engine. The design and implementation of the actual visualizations is our own work.
